@@ -88,8 +88,8 @@ RETURN QUERY EXECUTE format($$
     replacement AS (
         SELECT 
             *,
-            SUM(new_word::integer) OVER (ORDER BY sign_no) AS word_no_new,
-            SUM(new_compound::integer) OVER (ORDER BY sign_no) AS compound_no_new
+            SUM(new_word::integer) OVER (PARTITION BY match_no ORDER BY sign_no) AS word_no_new,
+            SUM(new_compound::integer) OVER (PARTITION BY match_no ORDER BY sign_no) AS compound_no_new
         FROM
             replacement_
     ),
