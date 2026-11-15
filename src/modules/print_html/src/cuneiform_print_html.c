@@ -150,7 +150,9 @@ static char* open_html(char* s, int changes, const State* state, const int *extr
 
     if(changes >= LANGUAGE && !state->language_null)
     {
-        if(state->language == enum_language()->akkadian)
+        if(state->language == enum_language()->sumerian)
+            s = copy(s, "<span class='sumerian'>");
+        else if(state->language == enum_language()->akkadian)
             s = copy(s, "<span class='akkadian'>");
         else if(state->language == enum_language()->hittite)
             s = copy(s, "<span class='hittite'>");
