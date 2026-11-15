@@ -400,19 +400,19 @@ Oid cun_opened_condition_end(const char* s, size_t n)
     {
         if(*s == ']')
             return ENUM_CONDITION.intact;
-        if(i+1 >= strlen("⸣") && !cun_compare_next(s, "⸣"))
+        if(i >= strlen("⸣") && !cun_compare_next(s, "⸣"))
             return ENUM_CONDITION.intact;
-        if(i+1 >= strlen("›") && !cun_compare_next(s, "›"))
+        if(i >= strlen("›") && !cun_compare_next(s, "›"))
             return ENUM_CONDITION.intact;
-        if(i+1 >= strlen("»") && !cun_compare_next(s, "»"))
+        if(i >= strlen("»") && !cun_compare_next(s, "»"))
             return ENUM_CONDITION.intact;
         if(*s == '[') 
             return ENUM_CONDITION.lost;
-        if(i+1 >= strlen("⸢") && !cun_compare_next(s, "⸢"))
+        if(i >= strlen("⸢") && !cun_compare_next(s, "⸢"))
             return ENUM_CONDITION.damaged;
-        if(i+1 >= strlen("‹") && !cun_compare_next(s, "‹"))
+        if(i >= strlen("‹") && !cun_compare_next(s, "‹"))
             return ENUM_CONDITION.inserted;
-        if(i+1 >= strlen("«") && !cun_compare_next(s, "«"))
+        if(i >= strlen("«") && !cun_compare_next(s, "«"))
             return ENUM_CONDITION.deleted;
         --s;
     }
