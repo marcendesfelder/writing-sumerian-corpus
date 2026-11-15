@@ -571,7 +571,8 @@ CREATE OR REPLACE FUNCTION search (
     v_search_term text,
     v_period_ids integer[] DEFAULT ARRAY[]::integer[],
     v_provenience_ids integer[] DEFAULT ARRAY[]::integer[],
-    v_genre_ids integer[] DEFAULT ARRAY[]::integer[]
+    v_genre_ids integer[] DEFAULT ARRAY[]::integer[],
+    v_object_ids integer[] DEFAULT ARRAY[]::integer[]
   )
   RETURNS SETOF search_result
   LANGUAGE PLPGSQL
@@ -599,9 +600,10 @@ BEGIN
     WHERE 
         (cardinality($1) = 0 OR period_id = ANY($1)) AND
         (cardinality($2) = 0 OR provenience_id = ANY($2)) AND
-        (cardinality($3) = 0 OR genre_id = ANY($3))
+        (cardinality($3) = 0 OR genre_id = ANY($3)) AND
+        (cardinality($4) = 0 OR object_id = ANY($4))
     $$
-    USING v_period_ids, v_provenience_ids, v_genre_ids;
+    USING v_period_ids, v_provenience_ids, v_genre_ids, v_object_ids;
 END;
 $BODY$;
 
@@ -624,7 +626,7 @@ CREATE OR REPLACE FUNCTION search_signs_clean (v_search_term text)
       row_number() OVER (),
       transliteration_id,
       signs,
-      UNNEST(signs) AS sign_no
+      UNNEST(sign_nos) AS sign_no
     FROM
       @extschema@.search (v_search_term)) a
   JOIN @extschema:cuneiform_serialize_corpus@.corpus_code_clean USING (transliteration_id, sign_no)
@@ -653,7 +655,7 @@ CREATE OR REPLACE FUNCTION search_words_clean (v_search_term text)
       SELECT
         row_number() OVER (),
         transliteration_id,
-        UNNEST(signs) AS sign_no
+        UNNEST(sign_nos) AS sign_no
       FROM
         @extschema@.search (v_search_term)) a
     JOIN @extschema:cuneiform_corpus@.corpus USING (transliteration_id, sign_no)
@@ -702,14 +704,14 @@ CREATE OR REPLACE FUNCTION search_lines (v_search_term text)
       SELECT
         row_number() OVER (),
         transliteration_id,
-        UNNEST(signs) AS sign_no
+        UNNEST(sign_nos) AS sign_no
     FROM
       @extschema@.search (v_search_term)) a
     JOIN @extschema:cuneiform_corpus@.corpus USING (transliteration_id, sign_no))
 SELECT
   transliteration_id,
   array_to_string(@extschema:cuneiform_serialize@.cun_agg(value, sign_no, word_no, compound_no, section_no, line_no, type, indicator_type, phonographic, stem, condition, LANGUAGE, 
-      inverted, newline, ligature, crits, comment, capitalized, pn_type, section_name, compound_comment ORDER BY sign_no), '\n'),
+      inverted, newline, ligature, crits, comment, capitalized, pn_type, section_name, compound_comment ORDER BY sign_no), E'\n'),
   line_no
 FROM
   found_lines
