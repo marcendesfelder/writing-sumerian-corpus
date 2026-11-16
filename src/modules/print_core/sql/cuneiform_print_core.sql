@@ -322,8 +322,10 @@ EXECUTE format($$
         FROM
             %1$I.signs_%2$s_view
         WHERE
-            signs_%2$s.sign_variant_id = (NEW).sign_variant_id
-            AND signs_%2$s_view.sign_variant_id = (NEW).sign_variant_id;
+            signs_%2$s.sign_variant_id = signs_%2$s_view.sign_variant_id
+            AND signs_%2$s_view.sign_id = (NEW).sign_id
+            AND ((NEW).variant_type = 'default' OR signs_%2$s_view.sign_variant_id = (NEW).sign_variant_id)
+            AND signs_%2$s.sign_print IS DISTINCT FROM signs_%2$s_view.sign_print;
         RETURN NULL;
     END;
     $INNERBODY$
@@ -383,9 +385,10 @@ EXECUTE format($$
     AS
     $INNERBODY$
     BEGIN
-        IF NEW IS NULL THEN
+        IF TG_OP = 'DELETE' OR (TG_OP = 'UPDATE' AND (OLD).sign_id IS DISTINCT FROM (NEW).sign_id) THEN
             DELETE FROM %1$I.values_%2$s WHERE sign_variant_id = (OLD).sign_variant_id;
-        ELSE
+        END IF;
+        IF TG_OP != 'DELETE' THEN
             INSERT INTO %1$I.values_%2$s
             SELECT * FROM %1$I.values_%2$s_view WHERE sign_variant_id = (NEW).sign_variant_id
             ON CONFLICT (value_id, sign_variant_id) DO UPDATE SET 
@@ -407,9 +410,10 @@ EXECUTE format($$
     AS
     $INNERBODY$
     BEGIN
-        IF NEW IS NULL THEN
+        IF TG_OP = 'DELETE' OR (TG_OP = 'UPDATE' AND (OLD).sign_id IS DISTINCT FROM (NEW).sign_id) THEN
             DELETE FROM %1$I.values_%2$s WHERE value_id = (OLD).value_id;
-        ELSE
+        END IF;
+        IF TG_OP != 'DELETE' THEN
             INSERT INTO %1$I.values_%2$s
             SELECT * FROM %1$I.values_%2$s_view WHERE value_id = (NEW).value_id
             ON CONFLICT (value_id, sign_variant_id) DO UPDATE SET 
