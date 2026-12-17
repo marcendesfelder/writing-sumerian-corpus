@@ -69,7 +69,7 @@ SELECT
     sign_no,
     COALESCE(value, graphemes),
     glyphs,
-    value_id IS NULL
+    values.value_id IS NULL
 FROM
     @extschema:cuneiform_corpus@.corpus 
     LEFT JOIN @extschema:cuneiform_signlist@.sign_variants_composition USING (sign_variant_id)
