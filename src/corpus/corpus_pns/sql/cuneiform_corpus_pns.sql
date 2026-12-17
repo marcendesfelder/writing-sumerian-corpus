@@ -48,20 +48,25 @@ GROUP BY
   compound_no;
 
 
-CREATE OR REPLACE VIEW compounds_grapheme_ids AS
+CREATE OR REPLACE VIEW compounds_graphemes AS
 SELECT 
   transliteration_id, 
   compound_no, 
-  CASE WHEN bool_and(grapheme_id IS NOT NULL) THEN
+  CASE WHEN bool_and(glyph_id IS NOT NULL) THEN
     array_agg(grapheme_id ORDER BY sign_no, ordinality)
   ELSE
     NULL
-  END AS grapheme_ids 
+  END AS grapheme_ids,
+  CASE WHEN bool_and(glyph_id IS NOT NULL) THEN
+    array_agg(glyph_id ORDER BY sign_no, ordinality)
+  ELSE
+    NULL
+  END AS glyph_ids 
 FROM 
   @extschema:cuneiform_corpus@.corpus
   LEFT JOIN @extschema:cuneiform_corpus@.words USING (transliteration_id, word_no)
   LEFT JOIN @extschema:cuneiform_signlist@.sign_variants_composition USING (sign_variant_id)
-  LEFT JOIN LATERAL unnest(grapheme_ids) WITH ORDINALITY AS _(grapheme_id, ordinality) ON TRUE
+  LEFT JOIN LATERAL unnest(grapheme_ids, glyph_ids) WITH ORDINALITY AS _(grapheme_id, glyph_id, ordinality) ON TRUE
 GROUP BY
   transliteration_id,
   compound_no;

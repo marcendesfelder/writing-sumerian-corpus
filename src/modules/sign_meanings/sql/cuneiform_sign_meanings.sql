@@ -88,7 +88,8 @@ CREATE FUNCTION sign_variant_ids (
     v_variant_types @extschema:cuneiform_signlist@.sign_variant_type[] = '{default}'
   )
   RETURNS TABLE (
-    sign_variant_ids integer[]
+    sign_variant_ids integer[],
+    variant_type @extschema:cuneiform_signlist@.sign_variant_type
   )
   LANGUAGE SQL
   STABLE
@@ -98,25 +99,29 @@ WITH RECURSIVE
 a AS (
   SELECT
     v_sign_meanings AS sign_meanings,
+    'default'::@extschema:cuneiform_signlist@.sign_variant_type AS variant_type,
     ARRAY[]::integer[] AS sign_variant_ids
   UNION ALL
   SELECT
     sign_meanings[2:],
+    GREATEST(a.variant_type, b.variant_type),
     sign_variant_ids || sign_variant_id
   FROM
     a
     CROSS JOIN LATERAL (       -- forces an index lookup per row, the planner would otherwise scan sign_variants in every iteration
       SELECT
-        sign_variant_id
+        sign_variant_id,
+        variant_type
       FROM
         @extschema:cuneiform_signlist@.sign_variants
       WHERE
         sign_variants.sign_id = (a.sign_meanings[1]).sign_id
         AND variant_type = ANY (v_variant_types)
-    ) _
+    ) b
 )
 SELECT
-  sign_variant_ids
+  sign_variant_ids,
+  variant_type
 FROM
   a
 WHERE

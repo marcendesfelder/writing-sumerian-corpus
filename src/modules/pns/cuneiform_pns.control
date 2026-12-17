@@ -2,5 +2,5 @@ comment = 'Support for searching and manipulating cuneiform proper nouns'
 default_version = '0.0.1'
 relocatable = false
 module_pathname = '$libdir/cuneiform_pns'
-requires = 'cuneiform_sign_properties, cuneiform_signlist, cuneiform_pn_tables, cuneiform_parser, cuneiform_serialize, cuneiform_search'
-no_relocate = 'cuneiform_pn_tables, cuneiform_search'
+requires = 'cuneiform_sign_properties, cuneiform_signlist, cuneiform_sign_meanings, cuneiform_pn_tables, cuneiform_parser, cuneiform_serialize, cuneiform_search'
+no_relocate = 'cuneiform_pn_tables, cuneiform_search, cuneiform_sign_meanings'
